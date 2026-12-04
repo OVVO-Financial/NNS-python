@@ -93,8 +93,10 @@ RegResult = TypedDict(
 ``Prediction.Accuracy`` only in class mode; ``pred.int`` only when
 ``confidence_interval`` is set (one row per ``point_est`` row); ``Point.est``
 is ``None`` unless ``point_est`` is given; ``R2``, ``SE`` and ``Fitted.xy`` are
-``None`` with ``point_only=True``. ``class.levels`` is the label behind each
-class code (classification and categorical responses), else ``None``.
+``None`` with ``point_only=True``. ``class.levels`` lists the classes in code
+order (classification and categorical responses), else ``None``: numeric
+classes are predicted as their own values, logical ones as booleans, and factor
+or character classes as one-based codes into ``class.levels``.
 """
 
 

@@ -100,8 +100,9 @@ def nns_reg(
         ``regression.points``, ``Fitted.xy``, ``class.levels`` (univariate),
         or ``R2``, ``rhs.partitions``, ``RPM``, ``Point.est``, ``pred.int``,
         ``Fitted.xy``, ``n.best``, ``dist``, ``class.levels`` (multivariate).
-        Classification returns numeric class codes; ``class.levels`` maps
-        them to labels.
+        Classification predicts numeric classes as their own values, logical
+        classes as booleans, and categorical or string classes as one-based
+        codes; ``class.levels`` lists the classes in code order.
     """
     result = _nns_reg(  # type: ignore[misc]
         x,

@@ -133,7 +133,11 @@ objects and uses explicit Python errors for unsafe R coercions.
 - R is used for parity tests and local cache regeneration, not normal runtime.
 - Seeded randomized paths reproduce R's stream: `random_seed = s` matches `set.seed(s)`.
 - Factor and class ordering should be supplied explicitly when it matters.
-- Classification codes follow the R contract and start at 1.
+- Classification returns labels as R does: numeric targets keep their own
+  labels (`0/1`, `-1/1`, `3/5/7`, ...), boolean targets return `True`/`False`,
+  and categorical or string targets return one-based class codes with
+  `class.levels` as the label map. Do not subtract 1 from predictions unless
+  you are decoding a categorical or string target's codes.
 - Compute functions return values; `plot=True` adds Matplotlib rendering as a
   side effect without changing the statistical result.
 

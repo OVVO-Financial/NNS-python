@@ -351,9 +351,13 @@ Inputs follow R's data-frame rules (`.nns_reg_encode_predictors`):
   is given (codes `1..K` in that order, `class.levels` lists them, and
   classification is implied), a set of labels when it holds strings (sorted
   levels, R's `factor(y)`), and numeric otherwise; an object array of numbers
-  is a numeric response, not classification. Missing labels raise.
-  Classification returns numeric class codes with `class.levels` as the label
-  map.
+  is a numeric response, not classification. Missing labels raise. Without
+  `type`, a numeric response is classified only when its values are exactly 0
+  and 1. Predictions follow the response type (see
+  [Classification](#classification)): a numeric response's are its own class
+  values, a boolean response's `True`/`False`, and a factor or string
+  response's one-based codes, with `class.levels` (as strings, R's
+  `as.character()`) as the label map.
 
 `dist=None` is the default for `nns_reg`, `nns_m_reg`, `nns_stack`, and `nns_boost` and selects the native blended NNS distance, with `dist="NNS"` as the explicit alias. Continuous predictors use range-normalized coordinate differences and sum `abs(z) + z**2` across non-zero-range columns; explicit `dist="L1"`, `dist="L2"`, and `dist="FACTOR"` keep their legacy behavior.
 Multivariate predictions follow R's C++ kernel to the last bit, in the native
@@ -422,7 +426,10 @@ Regression confidence intervals are deterministic residual bands: the
 added to the fitted values (`conf.int.neg` / `conf.int.pos` in `Fitted.xy`)
 and to each point estimate (`pred.int.neg` / `pred.int.pos`, one row per
 `point_est` row, including points outside the training range). In class mode
-`pred.int` bounds are snapped to the observed class codes; the fitted
+`nns_reg` returns no `pred.int`, as R 14.2's classifier returns `NULL`, and
+reports class probabilities (`Point.probabilities`) instead. The standalone
+`nns_m_reg` snaps its class-mode `pred.int` bounds to the observed classes
+(their values, or codes for a factor or string response); its fitted
 confidence columns stay raw.
 
 ## Multivariate Regression
@@ -478,12 +485,23 @@ which use sorted levels; each becomes one dummy per level, fitted on the full
 training levels, named `<column>__<make.names(level)>`.
 
 Classification (`type="class"`, or automatic for string, bool, categorical
-and two-valued numeric responses) returns numeric class codes `1..K`, with
-`class.levels` as the label map. Codes follow declared order for a pandas
-categorical or `class_levels=` (unused levels dropped, as R's `droplevels`),
-sorted order for strings, `False < True` for bool, and sorted values for a
-numeric response. The sorted order is R's factor order, which R's `NNS.stack`
-and `NNS.boost` use for character responses and predictors.
+and two-valued numeric responses) returns each response type as R's
+`NNS.stack` does (see [Classification](#classification)):
+
+- a numeric response's predictions are its own class values: `0/1` stays
+  `0/1`, `1/2` stays `1/2`, `-1/1` stays `-1/1`, and nothing is shifted to
+  `1..K`;
+- a bool response's are `True`/`False`;
+- a categorical or string response's are one-based class codes `1..K`.
+
+`class.levels` lists the classes in code order for every response type:
+declared order for a pandas categorical or `class_levels=` (unused levels
+dropped, as R's `droplevels`), sorted order for strings, `False, True` for
+bool, and sorted values for a numeric response. The sorted order is R's factor
+order, which R's `NNS.stack` and `NNS.boost` use for character responses and
+predictors. `Prediction.set` holds the same values or codes as the
+predictions; two-class `pred.int` bounds are numeric (`0/1` for a bool
+response).
 
 `NNS.dim.red.variables` lists the names of the predictors carried by the
 final dimension reduction, ranked by absolute coefficient, and
@@ -525,10 +543,11 @@ Inputs are prepared as in `nns_stack`: pandas column names are kept and name
 columns are matched by name, and factor predictors (categoricals,
 `factor_levels=`, or label columns with sorted levels) stay factors in every
 learner fit; declared levels absent from the training data are dropped
-(R's `droplevels`). A string, bool or categorical response is classified and
-returns class codes with `class.levels` (declared order, `class_levels=`, or
-sorted labels); a numeric response with `type="class"` returns its original
-class values.
+(R's `droplevels`). A string or categorical response is classified and
+returns one-based class codes with `class.levels` (declared order,
+`class_levels=`, or sorted labels); a bool response returns `True`/`False`
+(`pred.int` bounds `0/1`); a numeric response with `type="class"` returns its
+original class values.
 
 The installed-R 13.0 Iris boost vignette remains a true parity gap, but not a
 quality target for exact output matching. On the same all-class-`3` holdout,
@@ -703,17 +722,31 @@ in ascending order.
 
 ## Classification
 
-R classification paths work with numeric class codes: factor levels become
-1-indexed codes in level order and predictions are returned as codes rather
-than labels, with `class.levels` as the label map. NNS Python follows that
-contract. pandas categoricals carry their level order; `class_levels=` (for
-the response) and `factor_levels=` (for predictors) declare it explicitly for
-plain arrays; undeclared string labels are coded in sorted order. String
-labels are accepted directly by `nns_reg`, `nns_m_reg`, `nns_stack` and
-`nns_boost`. The standalone helpers `factor_2_dummy`, `factor_2_dummy_fr` and
-`encode_factor_codes` take `levels=` for the same purpose. Class confidence
-intervals are supported in `nns_reg` and `nns_m_reg`; stack/boost class
-`pred_int` is supported through those regression interval tables.
+The labels a classifier returns depend on the response type, as in R 14.2's
+`NNS.reg`, `NNS.stack` and `NNS.boost`:
+
+| Response | Predictions | `class.levels` |
+| --- | --- | --- |
+| Numeric (`0/1`, `1/2`, `-1/1`, `3/5/7`, ...) | The class values themselves | The sorted values |
+| Boolean | `True`/`False` | `False`, `True` |
+| pandas categorical, or `class_levels=` given | One-based codes `1..K` in level order | The levels |
+| Strings | One-based codes `1..K` in sorted order | The sorted labels |
+
+Numeric labels are never shifted: a `0/1` target predicts `0/1`. Subtract 1
+or map through `class.levels` only to decode a categorical or string target's
+codes. `nns_reg` lists `class.levels` as strings, as R's `as.character()` does
+(`"0"`, `"1"` or `"FALSE"`, `"TRUE"`); `nns_stack` and `nns_boost` keep their
+type.
+
+pandas categoricals carry their level order; `class_levels=` (for the
+response) and `factor_levels=` (for predictors) declare it explicitly for plain
+arrays; undeclared string labels are coded in sorted order. String labels are
+accepted directly by `nns_reg`, `nns_m_reg`, `nns_stack` and `nns_boost`. The
+standalone helpers `factor_2_dummy`, `factor_2_dummy_fr` and
+`encode_factor_codes` take `levels=` for the same purpose. Class intervals:
+`nns_reg` returns class probabilities rather than `pred.int`; `nns_stack`
+returns prediction sets (`Prediction.set`, with `pred.int` bounds for two
+classes) and `nns_boost` the `pred.int` bounds of its final stack.
 
 ## Differentiation
 
