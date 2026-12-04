@@ -232,6 +232,7 @@ def _task(
 
     declared = class_levels if class_levels is not None else categories
     what = "class_levels" if class_levels is not None else "y categories"
+    logical = False
     if declared is not None:
         levels = declared_levels(declared, what)
         y_numeric, _, unknown = declared_codes(y, levels, "[y] contains missing values.")
@@ -241,10 +242,13 @@ def _task(
         class_levels_out: list[str] | None = levels
         auto_class = True
     elif y.dtype.kind == "b":
+        # R .nns_encode_response: a logical response is classified on 0/1 and
+        # keeps its logical values; class.levels is as.character(), "FALSE"/"TRUE".
         auto_class = True
+        logical = True
         y_numeric = y.astype(np.float64)
         class_values = np.unique(y_numeric)
-        class_levels_out = [_r_number_label(v) for v in class_values]
+        class_levels_out = ["TRUE" if v else "FALSE" for v in class_values]
     elif is_text(y):
         auto_class = True
         keys = level_keys(y, "[y] contains missing values.")
@@ -271,6 +275,7 @@ def _task(
         "y": y_numeric,
         "class_values": class_values,
         "class_levels": class_levels_out,
+        "logical": logical and is_class,
     }
 
 
@@ -513,6 +518,25 @@ def _reduce_value(z: NDArray[np.float64], noise_reduction: str, is_class: bool =
         # responses use the exact-frequency mode above.
         return float(cast(float, nns_mode(z, discrete=False, multi=False)))
     return float(nns_gravity(z))
+
+
+def _logical_predictions(result: dict[str, Any]) -> dict[str, Any]:
+    """R 14.2 returns a logical response's class predictions as logical values."""
+
+    def as_bool(values: Any) -> Any:
+        arr = np.asarray(values, dtype=np.float64)
+        return arr if np.isnan(arr).any() else arr == 1.0
+
+    for key in ("Point.est", "class.values"):
+        if result.get(key) is not None:
+            result[key] = as_bool(result[key])
+    for table in ("Fitted.xy", "Fitted"):
+        fitted = result.get(table)
+        if isinstance(fitted, dict):
+            for column in ("y", "y.hat"):
+                if fitted.get(column) is not None:
+                    fitted[column] = as_bool(fitted[column])
+    return result
 
 
 def _snap_class(
@@ -1689,7 +1713,7 @@ def nns_reg_engine(
     if task["is_class"] and not multivariate_only:
         from nns._class_r14 import classify
 
-        return classify(
+        classified = classify(
             encoded,
             task,
             order=order,
@@ -1701,6 +1725,7 @@ def nns_reg_engine(
             point_only=point_only,
             confidence_interval=confidence_interval,
         )
+        return _logical_predictions(classified) if task["logical"] else classified
 
     # Full multivariate regression.
     if ex.shape[1] > 1 and dim_red_method is None:

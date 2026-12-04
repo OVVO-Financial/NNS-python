@@ -37,6 +37,7 @@ SWEEPS: dict[str, str] = {
     "fz_var": "`NNS.VAR`",
     "fz_stack": "`NNS.stack`, `NNS.boost`",
     "stack_ties": "Classification `NNS.stack` built to tie (coarse predictors, pooled folds)",
+    "fz_labels": "Class labels by response type (numeric, factor, character, logical) in `NNS.reg`, `NNS.stack`, `NNS.boost`",
     "fz_anova": "`NNS.ANOVA`",
     "fz_sd": "Stochastic dominance (`NNS.FSD`/`SSD`/`TSD`, `.uni`, clusters, efficient sets)",
     "fz_sd_edge": "Stochastic dominance edge cases (ties, infinities, tiny scales)",

@@ -169,6 +169,7 @@ def nns_boost(
     z = prepared["z"]
     dv = prepared["dv"]
     response_was_numeric = prepared["response_kind"] == "numeric"
+    response_was_logical = prepared["response_kind"] == "logical"
     feature_names: list[str] = prepared["names"]
     code_levels: list[list[str] | None] = [
         None if levels is None else [str(k + 1) for k in range(len(levels))]
@@ -566,7 +567,7 @@ def nns_boost(
     if is_class:
         n_classes = len(cast(list[Any], class_values))
         codes = np.clip(np.round(estimates_code), 1, n_classes).astype(np.int64)
-        if response_was_numeric:
+        if response_was_numeric or response_was_logical:
             estimates: NDArray[Any] = np.asarray(
                 [cast(list[Any], class_values)[c - 1] for c in codes.tolist()]
             )
@@ -578,9 +579,10 @@ def nns_boost(
                 code = np.clip(np.round(np.asarray(v, dtype=np.float64)), 1, n_classes).astype(
                     np.int64
                 )
-                if response_was_numeric:
+                if response_was_numeric or response_was_logical:
                     decoded[key] = np.asarray(
-                        [cast(list[Any], class_values)[c - 1] for c in code.tolist()]
+                        [cast(list[Any], class_values)[c - 1] for c in code.tolist()],
+                        dtype=np.float64 if response_was_logical else None,
                     )
                 else:
                     decoded[key] = code.astype(np.float64)

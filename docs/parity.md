@@ -56,6 +56,7 @@ writing every case below matches, with and without the native extension
 | `NNS.VAR` | 40 |
 | `NNS.stack`, `NNS.boost` | 56 |
 | Classification `NNS.stack` built to tie (coarse predictors, pooled folds) | 72 |
+| Class labels by response type (numeric, factor, character, logical) in `NNS.reg`, `NNS.stack` and `NNS.boost` | 42 |
 | `NNS.ANOVA` | 224 |
 | Stochastic dominance (`NNS.FSD`/`SSD`/`TSD`, `.uni`, `NNS.SD.cluster`, `NNS.SD.efficient.set`), edge cases included | 2,583 |
 | `NNS.meboot`, `NNS.MC`, `NNS.SS` and ARMA intervals under `set.seed` | 502 |
