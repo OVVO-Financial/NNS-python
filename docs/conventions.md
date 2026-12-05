@@ -81,9 +81,13 @@ rule above, the differences it reports as documented are:
 - A matrix with several columns is rejected (R flattens it into one vector).
 - A one-column `DataFrame` is accepted where R fails converting the data frame
   (`"'list' object cannot be coerced to type 'double'"`).
-- Infinite values: R's `LPM.VaR`/`UPM.VaR` and `NNS.ANOVA` stop with internal
-  errors (`"missing value where TRUE/FALSE needed"`), and R 14.2's `NNS.MC`
-  crashes the R session; NNS Python computes or raises its own message.
+- Infinite values: NNS Python follows OVVO-Financial/NNS#231 (after 14.2).
+  `nns_meboot`, `nns_mc`, `nns_ss` with a confidence interval, positive-degree
+  `lpm_var`/`upm_var`, and two-sample or pairwise `nns_anova` raise
+  ``"`x` must be finite."``. R 14.2 itself stops with internal errors there
+  (`"missing value where TRUE/FALSE needed"`), and its `NNS.MC`/`NNS.meboot`
+  read past the end of an empty vector (a crash with Rcpp before 1.0.13).
+  Degree-0 VaR is a quantile that includes infinite values, as in R.
 - `nns_copula(x, y)` takes the two variables separately, so R's recycling of
   unequal columns in `NNS.copula(cbind(x, y))` does not arise.
 
@@ -806,8 +810,12 @@ return a dictionary keyed like R's list output, aggregate multi-group
 comparisons return `{"Certainty": value}`, and `pairwise=True` returns R's
 symmetric certainty matrix. The grand statistic is the mean (or, with
 `medians=True`, the median) of all observations pooled, as in the patched R.
-`NaN` values are dropped from every group, as R does with `na.omit`; `±Inf` raises a `ValueError` (R's binary path fails on it in
-`LPM.VaR`). Confidence-interval bootstrapping draws from a
+`NaN` values are dropped from every group, as R does with `na.omit`; `±Inf`
+raises R's message for the first call that rejects it: ``"`x` must be
+finite."`` from `LPM.VaR` for two samples or pairwise comparisons
+(OVVO-Financial/NNS#231), and for groups, ``"`variable` must be finite."`` or
+``"`target` must be finite."`` from `LPM.ratio(1, mean.of.means, group)`, which
+checks each group and then the pooled mean. Confidence-interval bootstrapping draws from a
 reproduction of R's Mersenne-Twister `sample()` stream, so
 `random_seed=s` gives the same effect-size bounds as `set.seed(s)` followed by
 the same `NNS.ANOVA` call in R; without a seed the stream starts from fresh
