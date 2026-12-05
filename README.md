@@ -6,9 +6,10 @@
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![Docs](https://img.shields.io/badge/docs-ovvo--financial.github.io-blue)](https://ovvo-financial.github.io/NNS-python/)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-blue)](https://github.com/OVVO-Financial/NNS-python/blob/main/LICENSE)
+[![Lean proofs](https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml/badge.svg?branch=NNS-Beta-Version)](https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml)
 
 `ovvo-nns` brings Nonlinear Nonparametric Statistics to Python as the `nns`
-import package. It is a parity-focused port of the R `NNS` 14.0 package,
+import package. It is a parity-focused port of the R `NNS` 14.2 package,
 designed for real-world data that violate symmetry, linearity, or
 distributional assumptions.
 
@@ -23,13 +24,41 @@ native and does not call R at runtime.
 > **Implementation:** For a direct quantitative finance implementation of NNS,
 > see [OVVO Labs](https://www.ovvolabs.com).
 
+## Formally verified in Lean 4
+
+The partial-moment mathematics NNS implements is machine-checked in
+[Lean 4](https://lean-lang.org/) with
+[Mathlib](https://github.com/leanprover-community/mathlib4). The R package's
+[Lean library](https://github.com/OVVO-Financial/NNS/tree/NNS-Beta-Version/lean)
+states claims from the NNS book, help pages and vignettes as Lean theorems,
+each linked to the passage it checks. Its CI rebuilds every proof with
+`lake build --wfail`, so an unfinished proof fails the build.
+
+At R NNS 14.2 the [claim index](https://github.com/OVVO-Financial/NNS/blob/NNS-Beta-Version/lean/README.md#claim-index) holds **398 claims**:
+378 proved as stated, 19 proved with stated conditions (such as a positive
+total or an integrable variable) and one, C303, partly proved. Most theorems
+hold for any probability distribution with the moments involved, a sample's
+empirical distribution included. Some of the results, in NNS Python terms:
+
+| Result | NNS Python | Claim |
+|---|---|---|
+| Mean as the difference of two partial moments | `nns.upm(1, 0, x) - nns.lpm(1, 0, x)` | C022 |
+| Population variance as the sum of two semivariances | `nns.upm(2, m, x) + nns.lpm(2, m, x)`, with `m` the mean | C023 |
+| CDF as the degree-0 lower partial moment | `nns.lpm(0, t, x)` | C029 |
+| Covariance matrix as `CUPM + CLPM - DUPM - DLPM` | `nns.pm_matrix(1, 1, "mean", X, pop_adj=True)` | C433 |
+| Second-order dominance as ordered integrated CDFs | `nns.ssd(x, y)` | C331 |
+
+The proofs cover the mathematics, not code. NNS Python is tied to it through
+R: its parity tests and live sweeps compare it with R NNS 14.2 at exact
+equality (see [Parity](https://ovvo-financial.github.io/NNS-python/parity/)).
+
 ## Package at a glance
 
 | Item | Value |
 |---|---|
 | Distribution package | `ovvo-nns` |
 | Import package | `nns` |
-| Current version | `2.4.1` |
+| Current version | `2.4.2` |
 | Python | `>=3.11` |
 | Required runtime dependencies | NumPy, SciPy, Matplotlib |
 | R required at runtime | No |

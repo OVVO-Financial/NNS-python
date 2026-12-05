@@ -3,11 +3,12 @@
 [![PyPI package](https://img.shields.io/pypi/v/ovvo-nns?label=ovvo-nns&color=2780e3)](https://pypi.org/project/ovvo-nns/)
 [![Python](https://img.shields.io/badge/python-3.11%2B-2780e3)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-2780e3)](https://github.com/OVVO-Financial/NNS-python/blob/main/LICENSE)
+[![Lean proofs](https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml/badge.svg?branch=NNS-Beta-Version)](https://github.com/OVVO-Financial/NNS/actions/workflows/lean.yml)
 
 # NNS Python
 
 `ovvo-nns` brings **Nonlinear Nonparametric Statistics** to Python as the `nns`
-import package. It is a parity-focused port of the R `NNS` 13.0+ package,
+import package. It is a parity-focused port of the R `NNS` 14.2 package,
 designed for real-world data that violate symmetry, linearity, or distributional
 assumptions.
 
@@ -22,6 +23,20 @@ Carlo simulation, and numerical differentiation workflows.
     Moments*. **Book (2nd Edition):** <https://ovvo-financial.github.io/NNS/book/>.
     For a direct quantitative finance implementation of NNS, see
     [OVVO Labs](https://www.ovvolabs.com).
+
+## Formally verified in Lean 4
+
+The partial-moment mathematics NNS implements is machine-checked in
+[Lean 4](https://lean-lang.org/) with
+[Mathlib](https://github.com/leanprover-community/mathlib4). The R package's
+[Lean library](https://github.com/OVVO-Financial/NNS/tree/NNS-Beta-Version/lean)
+states claims from the NNS book, help pages and vignettes as Lean theorems,
+each linked to the passage it checks. Its CI rebuilds every proof with
+`lake build --wfail`, so an unfinished proof fails the build.
+
+The proofs cover the mathematics, not code. NNS Python is tied to it through
+R: its parity tests and live sweeps compare it with R NNS 14.2 at exact
+equality (see [Parity](parity.md)).
 
 ## Package at a glance
 
