@@ -23,6 +23,8 @@ native and does not call R at runtime.
 >
 > **Implementation:** For a direct quantitative finance implementation of NNS,
 > see [OVVO Labs](https://www.ovvolabs.com).
+> 
+> [Watch the chapter-by-chapter NNS video series](https://www.youtube.com/playlist?list=PLIcjK7rT4IwM&si=Qo1H872wzbEIZrjX): A pedagogical introduction to the intuition, mathematics, and applications of NNS.
 
 ## Formally verified in Lean 4
 
