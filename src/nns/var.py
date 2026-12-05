@@ -994,8 +994,9 @@ def lpm_var(
     Returns the target ``t`` with ``LPM.ratio(degree, t, x) = percentile``.
     ``percentile`` may be a scalar (returns a float) or array-like (returns an
     ndarray of the same shape, like R's vectorised call); values are clamped to
-    ``[0, 1]``. Non-finite ``x`` values are dropped. ``degree=0`` is the type-7
-    (linear) sample quantile.
+    ``[0, 1]``. Missing ``x`` values are dropped. ``degree=0`` is the type-7
+    (linear) sample quantile, infinite values included; a positive degree
+    needs finite values.
     """
     return _partial_moment_var(percentile, degree, x, lower=True)
 
@@ -1019,7 +1020,9 @@ def upm_var(
 
     Returns the target ``t`` with ``UPM.ratio(degree, t, x) = percentile``.
     ``percentile`` may be a scalar (returns a float) or array-like (returns an
-    ndarray of the same shape); values are clamped to ``[0, 1]``.
+    ndarray of the same shape); values are clamped to ``[0, 1]``. Missing ``x``
+    values are dropped; as in :func:`lpm_var`, ``degree=0`` is a quantile that
+    includes infinite values and a positive degree needs finite values.
     """
     return _partial_moment_var(percentile, degree, x, lower=False)
 
@@ -1034,15 +1037,19 @@ def _partial_moment_var(
     _reject_factor(x, "`x`")
     if _has_factor_column(x):
         raise ValueError("`x` must be numeric, not a factor.")
-    values = _finite_values(x)
+    values = _var_values(x)
     requested = np.asarray(percentile, dtype=np.float64)
     pcts = np.clip(requested.reshape(-1), 0.0, 1.0)
     # LPM.ratio(t) = p; UPM.ratio(t) = p is equivalent to LPM.ratio(t) = 1 - p
     # for the quantile and the integer-degree inversion.
     lpm_pcts = pcts if lower else 1.0 - pcts
     if degree == 0:
-        # R: stats::quantile(x, percentile) (type 7).
+        # R: stats::quantile(x, percentile) (type 7), infinite values included.
         out = r_quantile(values, lpm_pcts, 7)
+    elif not np.all(np.isfinite(values)):
+        # A positive-degree partial moment of an infinite value is infinite, so
+        # no target solves the inversion (R: .nns_finite(x, "x"), NNS#231).
+        raise ValueError("`x` must be finite.")
     elif _is_supported_integer_degree(degree):
         solve = _lpm_var_integer_solver(int(degree), values)
         out = np.array([solve(float(p)) for p in lpm_pcts], dtype=np.float64)
@@ -1239,12 +1246,10 @@ def _lpm_var_integer_interval(
 _VAR_RATIO_TOL = float(np.finfo(float).eps ** 0.75)
 
 
-def _finite_values(x: NDArray[np.float64]) -> NDArray[np.float64]:
-    values = np.asarray(x, dtype=np.float64)
-    if np.isnan(values).all():
-        # R 14.2 .nns_var_sample: missing values are dropped before this check.
+def _var_values(x: NDArray[np.float64]) -> NDArray[np.float64]:
+    """R ``.nns_var_sample``: missing values dropped; infinite values kept."""
+    values = np.asarray(x, dtype=np.float64).reshape(-1)
+    values = values[~np.isnan(values)]
+    if values.size == 0:
         raise ValueError("x must contain at least one non-NA numeric value.")
-    finite = values[np.isfinite(values)]
-    if finite.size == 0:
-        raise ValueError("x must contain at least one finite value.")
-    return np.asarray(finite, dtype=np.float64)
+    return values

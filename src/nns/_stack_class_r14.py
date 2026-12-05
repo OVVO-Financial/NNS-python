@@ -53,7 +53,12 @@ def classify_stack_r14(
     class_count = values.size
     original = class_values if class_values is not None else values.tolist()
     labels = [
-        str(v) if not isinstance(v, (float, np.floating)) else f"{float(v):.15g}" for v in original
+        ("TRUE" if v else "FALSE")
+        if isinstance(v, (bool, np.bool_))
+        else f"{float(v):.15g}"
+        if isinstance(v, (float, np.floating))
+        else str(v)
+        for v in original
     ]
     if class_count != len(original):
         raise ValueError("The encoded response and class levels disagree.")
@@ -65,7 +70,12 @@ def classify_stack_r14(
         codes = np.asarray(codes, dtype=np.float64)
         if response_categorical:
             return codes
-        return np.asarray(original, dtype=np.float64)[codes.astype(np.int64) - 1]
+        # Numeric classes on their own scale; a logical response's as logical.
+        class_values = np.asarray(original)
+        if class_values.dtype.kind != "b":
+            class_values = class_values.astype(np.float64)
+        decoded: F = class_values[codes.astype(np.int64) - 1]
+        return decoded
 
     def encode(train: F, test: F) -> dict[str, Any]:
         design = numeric_design(train, test, scale=False)

@@ -14,9 +14,11 @@ from __future__ import annotations
 # # Classification
 #
 # NNS classification uses the same partition-and-regression mechanism as the
-# continuous model, with the response encoded as classes beginning at 1. The R
-# vignette emphasizes that these are multidimensional partitions rather than a
-# sequence of one-variable tree splits.
+# continuous model. This example declares the Iris species as three classes
+# (`class_levels=`), so predictions are the codes 1, 2 and 3 into those levels;
+# a numeric response such as 0/1 keeps its own labels. The R vignette
+# emphasizes that these are multidimensional partitions rather than a sequence
+# of one-variable tree splits.
 import matplotlib.pyplot as plt
 import numpy as np
 

@@ -95,10 +95,12 @@ The detailed behavior notes live in `docs/conventions.md`. Release-relevant
 examples include:
 
 - Empty numeric inputs raise `ValueError`; R NNS often returns `NaN`.
-- Co-moment length mismatches raise `ValueError`; R warns, truncates, and divides
-  by the longer length.
-- R factor levels become numeric codes with `class.levels` as the label map.
-  pandas categoricals keep their declared order; plain string labels are
+- Co-moment length mismatches raise `ValueError`, as in R 14.2
+  (``"`x` and `y` must have the same length."``).
+- Classification keeps numeric and boolean labels as they are (a `0/1` target
+  predicts `0/1`); factor and string responses become one-based class codes
+  with `class.levels` as the label map. pandas categoricals keep their declared
+  order; plain string labels are
   coded in sorted order (R's `factor()` order; R's `NNS.reg` character
   predictors use first appearance, which depends on row order);
   `class_levels=` / `factor_levels=` declare an order explicitly.

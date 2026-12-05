@@ -99,6 +99,9 @@ def _bootstrap(
     # A constant group's bootstrap is the constant itself.
     if np.all(values == values[0]):
         return np.tile(values[:, np.newaxis], (1, reps))
+    if np.isinf(values).any():
+        # R: NNS.meboot(x = g) rejects an infinite value (NNS#231).
+        raise ValueError("`x` must be finite.")
     boot = _nns_meboot(
         values, reps, rho, "spearman", True, None, None, 0.10, None, None,
         True, True, True, False, False, 6, True, rng,

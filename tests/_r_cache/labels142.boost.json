@@ -1,0 +1,62 @@
+{
+  "entries": {
+    "2a0e64a1840117050ddea324c185ec6511db1a033f8da0fc181b512ec3d62703": {
+      "logical": 0.0,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    "371ee488b88db09fd6737d88037308deeadc6735b71f8bfd9c5fdadda52ea2aa": {
+      "logical": 0.0,
+      "values": [
+        -1.0,
+        -1.0,
+        -1.0,
+        1.0,
+        1.0,
+        -1.0
+      ]
+    },
+    "4334ced6944943d9c3848e8d3037ad23efb80fc1bc6f74c70ee97366490a2ba9": {
+      "logical": 0.0,
+      "values": [
+        2.0,
+        2.0,
+        2.0,
+        1.0,
+        1.0,
+        2.0
+      ]
+    },
+    "74dd7af6166d7de045fe52fb6f7995b01e0c92fa839defa45e4bfa615dc01308": {
+      "logical": 1.0,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    "85911fa94e7e7778d07b83502c77f5e81831bf47ae8e81ebb15bb6ab2ad4626b": {
+      "logical": 0.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        2.0,
+        2.0,
+        1.0
+      ]
+    }
+  },
+  "label": "labels142.boost",
+  "nns_version": "14.2",
+  "schema_version": 2
+}

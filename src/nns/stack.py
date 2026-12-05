@@ -3,9 +3,10 @@
 Python port of the audited R/Stack.R (NNS 13.1 Beta, merged): out-of-fold
 selection of ``n.best``, dimension counts, classification thresholds, and
 ensemble weights; rolling chronological ``ts.test`` folds; per-fold
-balancing; training-only X* scaling; strict argument validation; and the
-historical classification contract (numeric codes 1..K with
-``class.levels`` carrying the label map).
+balancing; training-only X* scaling; strict argument validation; and R's
+classification labels: numeric classes on their own scale, logical classes as
+booleans, and factor or character classes as one-based codes with
+``class.levels`` carrying the label map.
 
 Random fold assignment and balancing replicate R's Mersenne-Twister
 ``sample()`` stream (``RRNG`` seeded from ``seed``), so seeded runs match R
@@ -784,7 +785,9 @@ def nns_stack(
             z=z,
             y=y,
             class_values=class_values,
-            response_categorical=response_categorical,
+            # R decodes factor and character responses to codes, a logical
+            # response to its logical values.
+            response_categorical=response_kind in {"factor", "character"},
             predictor_levels=predictor_levels,
             methods=methods,
             order=order_value,

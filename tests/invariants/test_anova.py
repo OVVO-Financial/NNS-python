@@ -82,7 +82,14 @@ def test_nns_anova_drops_nan_but_rejects_infinite_values() -> None:
 
     assert nns_anova(np.r_[x, np.nan], y, confidence_interval=None) == reference
     for bad in (np.inf, -np.inf):
-        with pytest.raises(ValueError, match="infinite"):
+        # Two samples: R's LPM.VaR stops (OVVO-Financial/NNS#231).
+        with pytest.raises(ValueError, match="`x` must be finite"):
             nns_anova(np.r_[x, bad], y, confidence_interval=None)
-        with pytest.raises(ValueError, match="infinite"):
+        with pytest.raises(ValueError, match="`x` must be finite"):
+            nns_anova([x, np.r_[y, bad]], pairwise=True, confidence_interval=None)
+        # Groups: R's LPM.ratio(1, mean.of.means, group) checks the first group,
+        # then the pooled mean an infinite value makes infinite.
+        with pytest.raises(ValueError, match="`variable` must be finite"):
+            nns_anova([np.r_[x, bad], y], confidence_interval=None)
+        with pytest.raises(ValueError, match="`target` must be finite"):
             nns_anova([x, np.r_[y, bad]], confidence_interval=None)

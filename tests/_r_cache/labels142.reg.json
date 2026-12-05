@@ -1,0 +1,62 @@
+{
+  "entries": {
+    "150adc5d57a88ea7decf08302d26dc887d924fe70aa134d4e1698acecdd5ce88": {
+      "logical": 0.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        -1.0,
+        -1.0
+      ]
+    },
+    "22fad5ce66ceda0f065231123ef5f0b60877e67c5704ac82e00d796204e0ca44": {
+      "logical": 0.0,
+      "values": [
+        2.0,
+        2.0,
+        2.0,
+        2.0,
+        1.0,
+        1.0
+      ]
+    },
+    "2e361ef96616873604a5173f56d93bdd845b982fc2e8169e53a9e414f895fce1": {
+      "logical": 1.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "6d637d24be3066b2015c71275f1b9f4b3b7b96668b8ad1c68571c937889b938c": {
+      "logical": 0.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    "861a8c922cc19c0e64cbd2a657fe24cbea90e43e1a06c95e1fb8e4b9c40bb53c": {
+      "logical": 0.0,
+      "values": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        2.0,
+        2.0
+      ]
+    }
+  },
+  "label": "labels142.reg",
+  "nns_version": "14.2",
+  "schema_version": 2
+}

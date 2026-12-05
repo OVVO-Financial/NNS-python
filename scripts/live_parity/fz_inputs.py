@@ -93,9 +93,11 @@ def documented(cid: str, r: str, py: str) -> str | None:
     """Why a difference is one NNS Python documents, or None."""
     fn, _, kind = cid.split("|")
     if r == "RERR:R CRASHED":
-        return "R crashes (NNS.MC on an infinite value); Python raises"
+        return "R 14.2 reads past an empty vector on an infinite value (OVVO-Financial/NNS#231); Python raises its fix's message"
+    if fn == "NNS.meboot" and kind in ("inf", "ninf") and r == "OK":
+        return "R 14.2 returns an empty result for an infinite x when nothing is drawn (no rho); OVVO-Financial/NNS#231 rejects it first, as NNS Python does"
     if "missing value where TRUE/FALSE needed" in r:
-        return "R stops with an internal error on infinite values; Python computes or raises its own message"
+        return "R 14.2 stops with an internal error on infinite values (OVVO-Financial/NNS#231); Python raises its fix's message"
     if kind == "df1" and (
         "'list' object cannot be coerced" in r or "cannot xtfrm data frames" in r
     ):

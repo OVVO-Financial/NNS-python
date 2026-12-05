@@ -110,6 +110,20 @@ def _nns_anova(
     grand = r_median(pooled) if medians else r_mean(pooled)
 
     if pairwise:
+        # R runs NNS.ANOVA.bin on each pair, whose LPM.VaR stops on an
+        # infinite group (NNS#231).
+        if any(np.isinf(group).any() for group in groups):
+            raise ValueError("`x` must be finite.")
+    else:
+        # R first calls LPM.ratio(degree, mean.of.means, group) group by group,
+        # which checks the group and then the target.
+        for group in groups:
+            if np.isinf(group).any():
+                raise ValueError("`variable` must be finite.")
+            if not np.isfinite(grand):
+                raise ValueError("`target` must be finite.")
+
+    if pairwise:
         out = np.full((len(groups), len(groups)), np.nan, dtype=np.float64)
         np.fill_diagonal(out, 1.0)
         for i in range(len(groups) - 1):
@@ -450,13 +464,19 @@ def _two_sample_groups(
 ) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
     """R 14.2's two-sample NNS.ANOVA inputs. Each group loses its missing values;
     the first internal R call to reject a group sets the message: LPM.VaR on the
-    control, then on the treatment (factors, empty groups), then LPM.ratio (a
+    control, then on the treatment (factors, empty groups, infinite values),
+    then LPM.ratio (a
     non-numeric group; a character treatment first turns the target into NA)."""
     c_raw, t_raw = _observed(control), _observed(treatment)
     for raw in (c_raw, t_raw):
         no_factor(raw, "x")
         if np.size(raw) == 0:
             raise ValueError("x must contain at least one non-NA numeric value.")
+        if r_typeof(raw) in ("double", "integer") and np.isinf(
+            np.asarray(raw, dtype=np.float64)
+        ).any():
+            # LPM.VaR at degree 1 (NNS#231).
+            raise ValueError("`x` must be finite.")
     if r_typeof(c_raw) not in ("double", "integer"):
         raise ValueError("variable should be numeric vector, or data table")
     if r_typeof(t_raw) == "character":
@@ -468,10 +488,8 @@ def _two_sample_groups(
 
 def _as_group(value: object, name: str) -> NDArray[np.float64]:
     values = np.asarray(value, dtype=np.float64).reshape(-1)
-    # Missing values (NaN) are dropped, as R does with na.omit. Infinite values have
-    # no partial-moment meaning and make R's VaR step fail, so they are rejected.
-    if np.isinf(values).any():
-        raise ValueError(f"{name} must not contain infinite values.")
+    # Missing values (NaN) are dropped, as R does with na.omit. Infinite values
+    # are rejected by the callers, with the message of R's first failing call.
     values = values[~np.isnan(values)]
     if values.size == 0:
         raise ValueError(f"{name} must contain at least one finite value.")

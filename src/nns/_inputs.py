@@ -159,9 +159,13 @@ def seasonal_series(value: Any, arg: str) -> F:
 
 def bootstrap_series(value: Any, arg: str) -> Any:
     """R ``.nns_bootstrap_series`` (``NNS.meboot``, ``NNS.MC``): one column, no
-    factor, no missing values. The column comes back unconverted."""
+    factor, no missing or infinite values. The column comes back unconverted."""
     value = column(value)
     series_values(value, arg)
+    if not has_factor(value) and r_typeof(value) in ("double", "integer"):
+        if np.isinf(np.asarray(value, dtype=np.float64)).any():
+            # NaN residuals would leave nothing to bootstrap (R: NNS#231).
+            raise ValueError(f"`{arg}` must be finite.")
     return value
 
 
