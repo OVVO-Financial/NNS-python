@@ -4,7 +4,7 @@ from typing import Any
 
 from nns.pm_matrix import pm_matrix as pm_matrix
 
-__version__ = "2.4.1"
+__version__ = "2.4.2"
 
 _EXPORTS = {
     "BoostResult": ("nns.boost", "BoostResult"),
