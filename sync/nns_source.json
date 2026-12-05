@@ -1,6 +1,6 @@
 {
   "r_repo": "OVVO-Financial/NNS",
-  "r_commit": "f0387ed857de3d3bf047fa581b854dc5e3d0c3a6",
+  "r_commit": "bd0d6ad81b5a919059e410de79cf1a718050f38b",
   "r_version": "14.2",
   "r_src_tree_hash": "1c82fa36a4af3ce6359cc34b3d841afa6bdd1815",
   "core_repo": "OVVO-Financial/NNS-core",
@@ -14,8 +14,8 @@
   "notes": "The R oracle is NNS_14.2.tar.gz as stored at r_commit, the archive the cache builder downloads. Its R/ and src/ files equal the Git tree at r_commit apart from CRLF line endings and final newlines. The vendored tools/NNS tree, r_src_tree_hash and tools/NNS_13.0.tar.gz identify the historical snapshot. Native overlays are tracked separately from the accepted NNS-core snapshot.",
   "r_source_archive": {
     "filename": "NNS_14.2.tar.gz",
-    "sha256": "a4e04b26b3ea01aeae1d6676448194b275bdd3f2aacbafd78b82ba5c2a649201",
-    "repository_commit": "f0387ed857de3d3bf047fa581b854dc5e3d0c3a6"
+    "sha256": "93179024d300d4ba06a123ac64c946d17d943dd4770d2914a28fc2eea59b7cdb",
+    "repository_commit": "bd0d6ad81b5a919059e410de79cf1a718050f38b"
   },
   "r14_native_overlays": [
     {
