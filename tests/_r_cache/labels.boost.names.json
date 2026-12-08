@@ -3,13 +3,13 @@
     "cbf5f861f3c83a11c72fcfa640d0f564d16b9ca43083cdd9285607af7b057955": {
       "freq": {
         "names": [
-          "wt",
           "hp",
+          "wt",
           "disp"
         ],
         "values": [
-          7.0,
           6.0,
+          5.0,
           5.0
         ]
       },

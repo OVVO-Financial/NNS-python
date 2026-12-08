@@ -709,6 +709,82 @@ def _derivative(rp: dict[str, NDArray[np.float64]]) -> dict[str, NDArray[np.floa
     }
 
 
+# --------------------------------------------------------------------------
+# Boundary trend for extrapolation (.nns_reg_boundary_slope)
+# --------------------------------------------------------------------------
+#
+# Beyond the regression points the piecewise-linear fit continues along a
+# boundary trend, anchored at the boundary regression point:
+#
+#   right: y_hat = y[n] + (x_out - x[n]) * upper_slope
+#   left:  y_hat = y[1] + (x_out - x[1]) * lower_slope
+#
+# so the extension meets the fitted function at both boundaries. Each boundary
+# slope is the rise over the run of the regression segments nearest that
+# boundary, sum(dy) / sum(dx), the horizontal-span-weighted average of their
+# slopes. This restores the multiple-segment (two-coefficient) extrapolation of
+# NNS <= 13.0, with segments taken by proximity to the boundary (equal slopes on
+# separate segments both count).
+#
+# Moving inward from the boundary, a segment is skipped when its rise or run is
+# not finite, or when its run is not numerically resolvable at the scale of the
+# coordinates: dx <= 64 * eps * max(max|x|, max(x) - min(x)). The search stops
+# after _BOUNDARY_SEGMENTS usable segments; one usable segment gives its own
+# slope, and none (or a non-finite aggregate) gives a zero slope. The derivative
+# table keeps every segment's own local slope; this trend is used only outside
+# the regression points. R's R/Regression.R implements the same estimator.
+_BOUNDARY_SEGMENTS = 2
+_BOUNDARY_TOLERANCE_ULPS = 64.0
+
+
+def _boundary_tolerance(x: NDArray[np.float64]) -> float:
+    """``64 * eps * max(max|x|, max(x) - min(x))`` for sorted, finite ``x``."""
+    scale = float(np.max(np.abs(x)))
+    span = float(x[-1]) - float(x[0])
+    if math.isfinite(span) and span > scale:
+        scale = span
+    return _BOUNDARY_TOLERANCE_ULPS * float(np.finfo(np.float64).eps) * scale
+
+
+def _boundary_slope(
+    x: NDArray[np.float64],
+    y: NDArray[np.float64],
+    side: Literal["lower", "upper"],
+    segments: int = _BOUNDARY_SEGMENTS,
+    tol: float | None = None,
+) -> float:
+    """Span-weighted slope of the usable segments nearest one boundary.
+
+    ``x`` must be sorted and finite, as regression points are. Rises and runs
+    are accumulated nearest segment first with plain double additions, as R's
+    ``.nns_reg_boundary_slope`` does, so both return the same double.
+    """
+    n = int(x.size)
+    if n < 2:
+        return 0.0
+    if tol is None:
+        tol = _boundary_tolerance(x)
+    indices = range(n - 2, -1, -1) if side == "upper" else range(n - 1)
+    rise = 0.0
+    run = 0.0
+    used = 0
+    for i in indices:
+        dx = float(x[i + 1]) - float(x[i])
+        dy = float(y[i + 1]) - float(y[i])
+        if math.isfinite(dx) and math.isfinite(dy) and dx > tol:
+            rise += dy
+            run += dx
+            used += 1
+            if used >= segments:
+                break
+    if used == 0:
+        return 0.0
+    # run > tol >= 0, so the division is defined; an overflowed run or rise can
+    # still give inf or nan, which the guard turns into a zero slope.
+    slope = rise / run
+    return slope if math.isfinite(slope) else 0.0
+
+
 def _predict_univariate(
     xout: NDArray[np.float64],
     rp: dict[str, NDArray[np.float64]],
@@ -731,10 +807,10 @@ def _predict_univariate(
         left = xout < rx[0]
         right = xout > rx[-1]
         if np.any(left):
-            slope = (ry[1] - ry[0]) / (rx[1] - rx[0])
+            slope = _boundary_slope(rx, ry, "lower")
             pred[left] = ry[0] + (xout[left] - rx[0]) * slope
         if np.any(right):
-            slope = (ry[-1] - ry[-2]) / (rx[-1] - rx[-2])
+            slope = _boundary_slope(rx, ry, "upper")
             pred[right] = ry[-1] + (xout[right] - rx[-1]) * slope
     if is_class:
         pred = _snap_class(pred, class_values)

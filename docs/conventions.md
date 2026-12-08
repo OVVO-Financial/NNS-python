@@ -422,6 +422,24 @@ observed `y` values and `regression.points` is the sorted observed `(x, y)` map.
 The derivative table still comes from R's pre-reset regression-point construction,
 which NNS Python matches rather than recomputing adjacent slopes from all observations.
 
+Univariate extrapolation follows R's boundary trend (`.nns_reg_boundary_slope`).
+Beyond the regression points the fit continues from the first or last
+regression point along `sum(dy) / sum(dx)` over the two segments nearest that
+boundary: segments are taken by proximity (equal slopes on separate segments
+both count) and weighted by their runs. Moving inward, a segment is passed over
+when its rise or run is not finite or its run is at most
+`64 * eps * max(max|x|, max(x) - min(x))`, a numerically indistinguishable pair
+of points such as a partition centre one ulp from the training extreme. One
+usable segment gives its own slope and none a zero slope. The rises and runs
+are accumulated nearest segment first with plain double additions, so the
+slopes and predictions equal R's bit for bit;
+`tests/fixtures/boundary_extrapolation_parity.csv` is R's fixture for them.
+In-range predictions, the `derivative` table (each segment's own slope) and
+`smooth=True` spline extrapolation are unaffected. The trend applies wherever
+the univariate fit is evaluated beyond its regression points: dimension
+reduction, `nns_stack` Method 2 and single-predictor Method 1, `nns_boost`'s
+single-predictor learners, `nns_var`, and the hazard `nns_cdf`.
+
 `noise_reduction` accepts R's `"mean"`, `"median"`, `"mode"` and `"off"`;
 classification always reduces by the class mode.
 
