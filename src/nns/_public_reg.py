@@ -103,6 +103,18 @@ def nns_reg(
         Classification predicts numeric classes as their own values, logical
         classes as booleans, and categorical or string classes as one-based
         codes; ``class.levels`` lists the classes in code order.
+
+    Notes
+    -----
+    Beyond the univariate regression points (without ``smooth``), the fit
+    continues from the first or last regression point along the rise over the
+    run of the two regression segments nearest that boundary. Moving inward, a
+    segment whose rise or run is not finite, or whose run is at most
+    ``64 * eps * max(max|x|, max(x) - min(x))`` (a numerically
+    indistinguishable pair of points), is passed over; one usable segment gives
+    its own slope and none a constant extension. The ``derivative`` table keeps
+    each segment's own slope. This is R's boundary trend, reproduced bit for
+    bit.
     """
     result = _nns_reg(  # type: ignore[misc]
         x,
