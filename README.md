@@ -46,7 +46,7 @@ equality (see [Parity](https://ovvo-financial.github.io/NNS-python/parity/)).
 |---|---|
 | Distribution package | `ovvo-nns` |
 | Import package | `nns` |
-| Current version | `2.4.2` |
+| Current version | `2.5.0` |
 | Python | `>=3.11` |
 | Required runtime dependencies | NumPy, SciPy, Matplotlib |
 | R required at runtime | No |
