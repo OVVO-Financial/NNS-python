@@ -541,7 +541,7 @@
       "NNS.dim.red.coefficients": [
         0.962698052314759,
         0.165327250702233,
-        0.0974074569790412
+        0.0974074569790411
       ],
       "NNS.dim.red.threshold": 0.0,
       "NNS.dim.red.variables": [
@@ -550,7 +550,7 @@
         "V3"
       ],
       "NNS.reg.n.best": 4.0,
-      "OBJfn.dim.red": 1.92226283337871,
+      "OBJfn.dim.red": 1.9222628333787,
       "OBJfn.reg": 6.46080599890773,
       "class.levels": null,
       "dim.red": [

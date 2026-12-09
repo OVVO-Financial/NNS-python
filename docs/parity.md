@@ -3,8 +3,8 @@
 ## Target and status
 
 R NNS 14.2 is the parity target: `NNS_14.2.tar.gz` as committed at
-`OVVO-Financial/NNS@f0387ed857de3d3bf047fa581b854dc5e3d0c3a6` (SHA256
-`a4e04b26b3ea01aeae1d6676448194b275bdd3f2aacbafd78b82ba5c2a649201`). Its `R/` and
+`OVVO-Financial/NNS@c9303cdc16203023ce8cadb8939f096308aec4a0` (SHA256
+`91d611b28f0185001ee285a0d87b42bc3026e09d1f1b51616ada51ec1c38feab`). Its `R/` and
 `src/` files equal the Git tree at that commit apart from CRLF line endings and
 final newlines. Every shard in `tests/_r_cache/` is stamped `nns_version`
 `14.2`. NNS-core remains the native C++ foundation; R 14 kernels it does not
@@ -101,11 +101,11 @@ Install the pinned R 14.2 source package, never the CRAN release, into R 4.5.0
 
 ```bash
 curl --fail --location -o NNS_14.2.tar.gz \
-  https://raw.githubusercontent.com/OVVO-Financial/NNS/f0387ed857de3d3bf047fa581b854dc5e3d0c3a6/NNS_14.2.tar.gz
+  https://raw.githubusercontent.com/OVVO-Financial/NNS/c9303cdc16203023ce8cadb8939f096308aec4a0/NNS_14.2.tar.gz
 ```
 
 ```bash
-echo 'a4e04b26b3ea01aeae1d6676448194b275bdd3f2aacbafd78b82ba5c2a649201  NNS_14.2.tar.gz' | sha256sum -c -
+echo '91d611b28f0185001ee285a0d87b42bc3026e09d1f1b51616ada51ec1c38feab  NNS_14.2.tar.gz' | sha256sum -c -
 ```
 
 ```bash
@@ -155,10 +155,11 @@ host with R.
 The committed shards in `tests/_r_cache/` were generated from the pinned R NNS
 14.2 package above under R 4.5.0 and carry `nns_version` `14.2`: every entry was
 recomputed with `scripts/regenerate_r_cache.py --fresh`. The cache builder's own
-regeneration for the same commit (`automation/r-cache-nns-14.2`, `bb05d3d`)
-agrees with it on every entry the two share. To reproduce, install the package
-and point `R_LIBS` at its library when regenerating
-(`R_LIBS=<lib> python scripts/regenerate_r_cache.py ...`).
+regeneration for the same commit (`automation/r-cache-nns-14.2`, `026f3f8`)
+agrees with it on every entry the two share; that run's checkout predated the
+boundary-trend tests, so the four `boundary.*` shards have no counterpart there.
+To reproduce, install the package and point `R_LIBS` at its library when
+regenerating (`R_LIBS=<lib> python scripts/regenerate_r_cache.py ...`).
 
 Earlier, the R 14.0 update of 13 November 2026 (`9c8bd21`) moved interpreted
 loops into compiled code without changing a value that the first 14.0 build
