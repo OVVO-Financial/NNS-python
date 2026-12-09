@@ -75,9 +75,9 @@
   ],
   "r_cache_summary": {
     "nns_version": "14.2",
-    "shards": 156,
-    "entries": 3147,
-    "generation": "Every entry regenerated with scripts/regenerate_r_cache.py --fresh from live R 4.5.0 (CRAN r-base-core 4.5.0-3.2404.0, reference BLAS/LAPACK) with NNS_14.2.tar.gz at f0387ed. The entries shared with the builder's regeneration at bb05d3d (automation/r-cache-nns-14.2) are byte-identical."
+    "shards": 160,
+    "entries": 3190,
+    "generation": "Every entry regenerated with scripts/regenerate_r_cache.py --fresh from live R 4.5.0 (CRAN r-base-core 4.5.0-3.2404.0, reference BLAS/LAPACK) with NNS_14.2.tar.gz at f0387ed. The entries shared with the builder's regeneration at bb05d3d (automation/r-cache-nns-14.2) are byte-identical. Boundary-trend update (NNS.reg extrapolation from the two nearest resolvable segments, OVVO-Financial/NNS 3177029 on branch claude/ecstatic-thompson-86ki77): every entry was regenerated with live R 4.3.3 (reference BLAS/LAPACK) from NNS 14.2 before and after that change, and the 90 entries whose values differ between those two runs (in NNS.reg, NNS.stack.numeric, stack14.blend, NNS.boost.numeric, labels.boost.names and NNS.VAR.custom) take the value after it. The 43 entries of the four new boundary.* shards come from the same R with the change. Every other entry keeps the R 4.5.0 oracle value. The next oracle regeneration from a released archive supersedes these local values."
   },
   "r_nmath_ports": [
     {

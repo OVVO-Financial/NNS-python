@@ -231,7 +231,7 @@ Computes the antisymmetric net-causation matrix; entry `[i, j]` is the net causa
 
 Closest R API: `NNS.reg`.
 
-Bivariate NNS regression and classification. `dist=None` is the default and selects the native blended NNS distance; `dist="NNS"` is the explicit alias. Supports numeric, class-code, confidence interval, smoothing, dimension-reduction, and factor paths. pandas column names are kept, `point_est` columns are matched by name, and string/categorical columns are factors (declared or sorted level order; `class_levels=` / `factor_levels=` declare levels).
+Bivariate NNS regression and classification. `dist=None` is the default and selects the native blended NNS distance; `dist="NNS"` is the explicit alias. Supports numeric, class-code, confidence interval, smoothing, dimension-reduction, and factor paths. pandas column names are kept, `point_est` columns are matched by name, and string/categorical columns are factors (declared or sorted level order; `class_levels=` / `factor_levels=` declare levels). Beyond the univariate regression points, predictions follow R's boundary trend: the rise over the run of the two nearest numerically resolvable segments, from the fitted endpoint (see [conventions](conventions.md#regression)).
 
 Returns Python-native structures, generally dictionaries containing estimates, diagnostics, residuals, intervals, and related arrays.
 
