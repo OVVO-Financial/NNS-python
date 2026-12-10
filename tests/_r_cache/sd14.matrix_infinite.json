@@ -28,6 +28,6 @@
     "f12c14d5a27580c861fd8eda2ca1daa507146d0dcc6253518e45192043b55da1": "You have some infinite values, please address."
   },
   "label": "sd14.matrix_infinite",
-  "nns_version": "14.2",
+  "nns_version": "14.3",
   "schema_version": 2
 }
