@@ -86,6 +86,6 @@
     }
   },
   "label": "NNS.stack.factor_predictor.v2",
-  "nns_version": "14.2",
+  "nns_version": "14.3",
   "schema_version": 2
 }

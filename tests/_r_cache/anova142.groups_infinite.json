@@ -6,6 +6,6 @@
     "f1f79c6c9b564e43c34a1f5bead967bd9f98eb651061bc4a14b7b9f7817b3b38": "`variable` must be finite."
   },
   "label": "anova142.groups_infinite",
-  "nns_version": "14.2",
+  "nns_version": "14.3",
   "schema_version": 2
 }
